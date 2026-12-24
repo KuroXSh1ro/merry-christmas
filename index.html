@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>The Christmas Letter</title>
+    <meta name="description" content="Một lá thư Giáng sinh bay tới giữa đêm tuyết, và một điều nhỏ xảy ra sau khi bạn đọc xong." />
+    <meta name="theme-color" content="#06120f" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <style>
+      html, body { margin: 0; height: 100%; background: #06120f; color: #f1e7d3; }
+    </style>
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="scene" aria-hidden="true"></canvas>
+
+      <div id="loading" role="status">
+        <p>Có một lá thư đang trên đường tới</p>
+        <span class="thread"><i></i></span>
+      </div>
+
+      <main id="story" hidden>
+        <h1 class="sr">The Christmas Letter</h1>
+        <div id="spots"></div>
+
+        <p id="caption" class="line" aria-live="polite"></p>
+        <p id="verse" class="line" aria-live="polite"></p>
+
+        <article id="letter-text" class="sr" tabindex="-1" hidden></article>
+
+        <div id="actions">
+          <button id="primary" class="act" type="button" hidden></button>
+          <button id="skip" class="quiet" type="button" hidden>Bỏ qua</button>
+        </div>
+
+        <section id="title" hidden>
+          <h2></h2>
+          <p></p>
+          <button id="again" class="act" type="button" hidden></button>
+        </section>
+
+        <div id="tag-wrap" hidden>
+          <svg class="string" viewBox="0 0 74 58" aria-hidden="true"><path d="M70 53C52 50 44 30 30 24 18 19 10 28 2 6M70 53C56 56 40 44 26 42 16 41 8 46-6 40" /></svg>
+          <div id="tag" role="dialog" aria-labelledby="tag-name" tabindex="-1">
+            <p id="tag-name"></p>
+            <p id="tag-wish"></p>
+            <div class="foot"><span id="tag-count"></span><button id="tag-close" class="quiet" type="button">Cất lời chúc</button></div>
+          </div>
+        </div>
+        <p id="whisper" aria-live="polite"></p>
+      </main>
+
+      <nav id="controls" aria-label="Tuỳ chọn" hidden>
+        <button id="music" class="quiet" type="button" aria-pressed="false">Bật nhạc</button>
+        <button id="motion" class="quiet" type="button" aria-pressed="false">Giảm chuyển động</button>
+        <button id="restart" class="quiet" type="button">Xem lại</button>
+      </nav>
+    </div>
+    <noscript>Trang này cần JavaScript để mở lá thư.</noscript>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

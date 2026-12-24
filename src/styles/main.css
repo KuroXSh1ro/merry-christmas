@@ -1,0 +1,178 @@
+@import '@fontsource/old-standard-tt/latin-400.css';
+@import '@fontsource/old-standard-tt/vietnamese-400.css';
+@import '@fontsource/old-standard-tt/latin-ext-400.css';
+@import '@fontsource/old-standard-tt/latin-400-italic.css';
+@import '@fontsource/old-standard-tt/vietnamese-400-italic.css';
+@import '@fontsource/old-standard-tt/latin-ext-400-italic.css';
+@import '@fontsource/charm/latin-400.css';
+@import '@fontsource/charm/vietnamese-400.css';
+@import '@fontsource/charm/latin-ext-400.css';
+
+:root {
+  color-scheme: dark;
+  --night: #06120f;
+  --ivory: #f1e7d3;
+  --champagne: #e2b873;
+  --wine: #6a1624;
+  --ink: #1c332b;
+  --serif: 'Old Standard TT', 'Times New Roman', serif;
+  --hand: 'Charm', 'Segoe Script', cursive;
+  --gutter: clamp(18px, 4vw, 64px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-t: env(safe-area-inset-top, 0px);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body { font: 17px/1.5 var(--serif); overflow: hidden; -webkit-font-smoothing: antialiased; }
+p, h1, h2 { margin: 0; font-weight: 400; }
+
+#app { position: fixed; inset: 0; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+#scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+.sr {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+
+/* ---------- Đang tải ---------- */
+#loading {
+  position: absolute; inset: 0; z-index: 5; display: grid; place-content: center; justify-items: center; gap: 22px;
+  padding: var(--gutter); text-align: center; font-style: italic; font-size: clamp(19px, 2vw, 23px);
+  background: var(--night); transition: opacity 1.1s ease;
+}
+#loading.done { opacity: 0; pointer-events: none; }
+.thread { display: block; width: 168px; height: 1px; background: rgb(241 231 211 / 0.16); overflow: hidden; }
+.thread i { display: block; height: 100%; background: var(--champagne); transform: scaleX(var(--p, 0.06)); transform-origin: left; transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1); }
+
+/* ---------- Nút ---------- */
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+button:focus-visible { outline: 1.5px solid var(--champagne); outline-offset: 5px; }
+
+.act {
+  position: relative; min-height: 48px; padding: 8px 6px; font-size: clamp(21px, 1.7vw, 25px); font-style: italic; line-height: 1.2;
+  color: var(--ivory); pointer-events: auto; text-shadow: 0 1px 14px rgb(3 10 8 / 0.8);
+}
+.act::after {
+  content: ''; position: absolute; left: 6px; right: 6px; bottom: 7px; height: 1px; background: var(--champagne);
+  transform-origin: right; transition: transform 0.55s cubic-bezier(0.3, 0, 0.1, 1);
+}
+.act:active { color: var(--champagne); }
+.quiet {
+  min-height: 44px; min-width: 44px; padding: 10px 8px; font-size: 16px; line-height: 1.2; color: rgb(241 231 211 / 0.82);
+  pointer-events: auto; text-shadow: 0 1px 10px rgb(3 10 8 / 0.9); transition: color 0.3s;
+}
+.quiet:active { color: var(--champagne); }
+@media (hover: hover) {
+  .act:hover::after { animation: redraw 0.9s cubic-bezier(0.3, 0, 0.1, 1); }
+  .quiet:hover { color: var(--champagne); }
+}
+@keyframes redraw { 0% { transform: scaleX(1); } 45% { transform: scaleX(0); transform-origin: right; } 46% { transform-origin: left; } 100% { transform: scaleX(1); transform-origin: left; } }
+
+#controls {
+  position: absolute; z-index: 4; top: calc(10px + var(--safe-t)); right: calc(var(--gutter) - 8px);
+  display: flex; gap: clamp(2px, 1vw, 14px);
+}
+
+/* ---------- Lời dẫn ---------- */
+#story { position: absolute; inset: 0; pointer-events: none; }
+.line { position: absolute; left: var(--gutter); right: var(--gutter); text-align: center; opacity: 0; text-shadow: 0 1px 18px rgb(3 10 8 / 0.75); }
+#caption { bottom: calc(92px + var(--safe-b)); font-style: italic; font-size: clamp(20px, 1.9vw, 27px); }
+#verse { top: auto; bottom: 17%; font-size: clamp(27px, 3.4vw, 50px); line-height: 1.22; }
+#verse span { display: block; }
+
+#actions {
+  position: absolute; left: 0; right: 0; bottom: calc(20px + var(--safe-b)); display: flex; justify-content: center; align-items: center; gap: 28px;
+}
+#skip { position: absolute; right: calc(var(--gutter) - 8px); bottom: 2px; }
+
+/* ---------- Tiêu đề khu rừng ---------- */
+#title { position: absolute; left: var(--gutter); top: 42%; width: min(39vw, 620px); transform: translateY(-50%); }
+#title h2 { font-size: clamp(44px, 5.5vw, 104px); line-height: 0.98; letter-spacing: -0.018em; text-wrap: balance; text-shadow: 0 2px 40px rgb(3 10 8 / 0.6); }
+#title p { margin-top: 22px; max-width: 27ch; font-size: clamp(18px, 1.45vw, 23px); font-style: italic; line-height: 1.42; color: rgb(241 231 211 / 0.9); text-shadow: 0 1px 16px rgb(3 10 8 / 0.9); }
+#title .act { margin: 14px 0 0 -6px; }
+
+/* ---------- Vùng chạm trên vật thể 3D ---------- */
+#spots button { position: absolute; left: 0; top: 0; pointer-events: auto; will-change: transform; touch-action: none; }
+#spots button:focus-visible { outline-offset: -2px; border-radius: 3px; }
+#spots span {
+  position: absolute; left: 50%; top: 100%; transform: translate(-50%, -2px); white-space: nowrap; font-style: italic; font-size: 17px;
+  color: var(--ivory); opacity: 0; transition: opacity 0.35s, transform 0.35s; text-shadow: 0 1px 8px rgb(3 10 8), 0 0 18px rgb(3 10 8);
+  pointer-events: none;
+}
+#spots button:focus-visible span { opacity: 1; transform: translate(-50%, 4px); }
+@media (hover: hover) { #spots button:hover span { opacity: 1; transform: translate(-50%, 4px); } }
+
+/* ---------- Nhãn quà ---------- */
+#tag-wrap {
+  position: absolute; left: var(--gutter); bottom: calc(5vh + var(--safe-b)); width: clamp(312px, 31vw, 430px); pointer-events: auto;
+  filter: drop-shadow(0 14px 22px rgb(2 8 6 / 0.55)); transform-origin: 6% 20%;
+}
+#tag {
+  position: relative; padding: 24px 28px 12px 66px; color: var(--ink); background: var(--ivory); outline: 0;
+  clip-path: polygon(34px 0, 100% 0, 100% 100%, 34px 100%, 0 calc(100% - 34px), 0 34px);
+}
+/* Lỗ xỏ dây, có khoen đồng. */
+#tag::before {
+  content: ''; position: absolute; left: 22px; top: 50%; width: 17px; height: 17px; margin-top: -9px; border-radius: 50%;
+  background: #10241e; box-shadow: 0 0 0 4px #c1924c, 0 0 0 5px #8d672f;
+}
+#tag::after { content: ''; position: absolute; inset: 7px 7px 7px 52px; border: 1px solid rgb(106 22 36 / 0.32); pointer-events: none; }
+#tag-wrap .string { position: absolute; left: -40px; bottom: calc(50% - 6px); width: 74px; height: 58px; fill: none; stroke: #c9a063; stroke-width: 2; stroke-linecap: round; overflow: visible; }
+#title p { transition: opacity 0.5s; }
+#story.tagged #title p { opacity: 0; }
+#tag-name { font-size: 18px; font-style: italic; color: #7c1b2b; }
+#tag-wish { margin-top: 4px; font: clamp(22px, 1.75vw, 27px)/1.42 var(--hand); text-wrap: pretty; }
+#tag .foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 4px; font-size: 16px; color: #55513f; }
+#tag .foot > * { white-space: nowrap; }
+#tag .quiet { position: relative; z-index: 1; color: #7c1b2b; text-shadow: none; padding-right: 0; }
+#tag .quiet:focus-visible { outline-color: #7c1b2b; outline-offset: -3px; }
+
+#whisper {
+  position: absolute; left: 0; top: 0; font: clamp(24px, 2.1vw, 33px)/1.2 var(--hand); color: #ffe9c4; opacity: 0; white-space: nowrap;
+  text-shadow: 0 1px 3px rgb(3 10 8 / 0.9), 0 0 22px rgb(3 10 8 / 0.95);
+}
+
+/* ---------- Màn dọc: bố cục riêng ---------- */
+@media (max-aspect-ratio: 9/10) {
+  #title { left: var(--gutter); right: var(--gutter); top: calc(62px + var(--safe-t)); bottom: calc(26px + var(--safe-b)); width: auto; transform: none; text-align: center; }
+  #title h2 { font-size: clamp(39px, 11.4vw, 72px); }
+  #title p { margin: 10px auto 0; max-width: 30ch; font-size: clamp(17px, 2.5vw, 24px); }
+  #title .act { position: absolute; left: 50%; bottom: 0; margin: 0; white-space: nowrap; translate: -50% 0; }
+  #tag-wrap { left: 14px; right: 14px; bottom: calc(14px + var(--safe-b)); width: auto; max-width: 560px; margin-inline: auto; }
+  #tag { padding: 18px 22px 6px 60px; }
+  #controls { left: 0; right: 0; justify-content: center; gap: 10px; }
+  #verse { bottom: 15%; }
+}
+@media (max-aspect-ratio: 9/10) and (min-width: 700px) { #controls { left: auto; right: 24px; } #title { top: 90px; } }
+
+/* ---------- Màn thấp (điện thoại nằm ngang) ---------- */
+@media (max-height: 520px) and (min-aspect-ratio: 9/10) {
+  #title h2 { font-size: clamp(34px, 5.4vw, 48px); }
+  #title p { margin-top: 10px; font-size: 16px; }
+  #tag-wrap { width: min(400px, 46vw); bottom: 10px; }
+  #tag { padding-block: 14px 4px; }
+  #tag-wish { font-size: 20px; line-height: 1.34; }
+  #caption { bottom: 66px; }
+  #actions { bottom: 8px; }
+  /* Khi đọc thư: nút nằm bên phải tờ giấy, không đè lên chữ. */
+  #app[data-phase='reading'] #controls { flex-direction: column; align-items: flex-end; gap: 0; right: 10px; max-width: 132px; }
+  #app[data-phase='reading'] #controls button { text-align: right; }
+  #app[data-phase='reading'] #actions { justify-content: flex-end; right: 14px; }
+  #app[data-phase='reading'] .act { font-size: 19px; }
+}
+
+/* ---------- Bản đọc không cần WebGL ---------- */
+#fallback { position: absolute; inset: 0; z-index: 6; overflow: auto; touch-action: auto; user-select: text; -webkit-user-select: text; background: linear-gradient(#071511, #0f2a22); }
+#fallback .page { max-width: 640px; margin: 0 auto; padding: clamp(28px, 7vh, 80px) 18px 60px; }
+#fallback .pine { display: block; width: min(220px, 52vw); margin: 0 auto -34px; position: relative; }
+#fallback article { position: relative; padding: clamp(28px, 8vw, 60px); background: #f4ead6; color: var(--ink); font: clamp(19px, 2.4vw, 23px)/1.6 var(--hand); }
+#fallback article p + p { margin-top: 0.8em; }
+#fallback .date, #fallback .ps { font-family: var(--serif); font-style: italic; font-size: 0.85em; color: #55513f; }
+#fallback .salute { font-size: 1.7em; line-height: 1.2; color: #7c1b2b; }
+#fallback .sign { text-align: right; color: #7c1b2b; }
+#fallback h2 { margin: 46px 0 8px; font-size: clamp(30px, 6vw, 44px); }
+#fallback details { border-top: 1px solid rgb(241 231 211 / 0.22); }
+#fallback summary { min-height: 48px; padding: 12px 0; font-size: 20px; font-style: italic; cursor: pointer; }
+#fallback details p { padding-bottom: 18px; font: 23px/1.45 var(--hand); }
