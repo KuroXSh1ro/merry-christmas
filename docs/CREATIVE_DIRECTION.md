@@ -85,5 +85,5 @@ src/
   cuộn được tờ giấy. Bố cục cảnh cây riêng cho dọc và ngang.
 - **Hiệu năng:** instancing, ánh đèn trên lá được bake vào attribute, một shadow map chỉ cập nhật khi cần,
   giới hạn DPR, tự hạ độ phân giải khi khung hình chậm, dừng khi tab ẩn.
-- **Giảm chuyển động:** theo hệ thống hoặc nút trên trang; thay chuyến bay camera bằng chuyển sáng ngắn.
+- **Giảm chuyển động:** mặc định đủ chuyển động, giảm bằng nút trên trang; thay chuyến bay camera bằng chuyển sáng ngắn.
 - **Fallback:** không có WebGL thì hiển thị bản thư và lời chúc bằng HTML.

@@ -151,8 +151,14 @@ async function logic() {
   };
   const calm = async () => {
     const p = await open({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce', hasTouch: true, isMobile: true });
-    await phase(p, 'sealed'); ok(await p.evaluate(() => __letter.rig.calm), 'tôn trọng prefers-reduced-motion');
-    await p.waitForTimeout(600); await p.keyboard.press('Tab');
+    // Mặc định: đủ chuyển động kể cả khi hệ thống xin giảm; nút nhạc bật sẵn, chưa phát tiếng nào.
+    await p.waitForFunction(() => window.__letter?.director.phase === 'arrival');
+    ok(await p.evaluate(() => !__letter.rig.calm && document.querySelector('#motion').textContent === 'Giảm chuyển động'), 'mặc định đủ chuyển động');
+    ok(await p.evaluate(() => !__letter.sound.playing && !__letter.sound.ctx && document.querySelector('#music').textContent === 'Tắt nhạc'), 'nhạc bật sẵn, chờ thao tác đầu');
+    await p.locator('#motion').tap(); ok(await p.evaluate(() => __letter.rig.calm), 'giảm được chuyển động');
+    await p.waitForFunction(() => __letter.sound.ctx?.state === 'running', null, { timeout: 3000 });
+    ok(await p.evaluate(() => __letter.sound.playing), 'nhạc cất lên từ thao tác đầu');
+    await phase(p, 'sealed'); await p.waitForTimeout(600); await p.keyboard.press('Tab');
     await p.locator('#primary').focus(); await p.keyboard.press('Enter'); await phase(p, 'reading');
     await p.waitForFunction(() => document.querySelector('#primary').textContent === 'Gấp lá thư');
     await p.waitForTimeout(300); await p.keyboard.press('Tab'); await p.locator('#primary').focus(); await p.keyboard.press('Enter');
@@ -162,13 +168,17 @@ async function logic() {
     ok(await p.evaluate(() => document.activeElement.id === 'tag'), 'tiêu điểm vào nhãn quà');
     await p.keyboard.press('Escape'); await p.waitForTimeout(500);
     ok(await p.evaluate(() => document.activeElement.parentElement?.id === 'spots' && document.querySelector('#tag-wrap').hidden), 'Escape đóng và trả tiêu điểm');
-    // Nhạc: mặc định tắt, chỉ chạy sau khi bấm. Chuông và sao phản hồi.
-    ok(await p.evaluate(() => !__letter.sound.playing && document.querySelector('#music').getAttribute('aria-pressed') === 'false'), 'nhạc mặc định tắt');
-    await p.locator('#music').tap(); ok(await p.evaluate(() => __letter.sound.playing && __letter.sound.ctx.state === 'running'), 'bật được nhạc');
+    // Nhạc tắt rồi bật lại được. Chuông và sao phản hồi.
+    await p.locator('#music').tap(); ok(await p.evaluate(() => !__letter.sound.playing && document.querySelector('#music').textContent === 'Bật nhạc'), 'tắt được nhạc');
+    await p.locator('#music').tap(); ok(await p.evaluate(() => __letter.sound.playing && document.querySelector('#music').textContent === 'Tắt nhạc'), 'bật lại được nhạc');
     await p.locator('#spots button').nth(1).tap({ force: true }); await p.waitForTimeout(700);
     ok(await p.evaluate(() => +getComputedStyle(document.querySelector('#whisper')).opacity > 0.5), 'chuông hiện lời nhắn');
     await p.locator('#spots button').nth(0).tap({ force: true }); await p.locator('#music').tap();
-    ok(await p.evaluate(() => !__letter.sound.playing), 'tắt được nhạc');
+    ok(await p.evaluate(() => !__letter.sound.playing), 'chuông không tự bật lại nhạc');
+    // Thao tác đầu tiên là tắt nhạc: phải im lặng cả về sau.
+    await p.reload(); await p.waitForFunction(() => window.__letter?.director.phase === 'arrival');
+    await p.locator('#music').tap(); await p.locator('#motion').tap();
+    ok(await p.evaluate(() => !__letter.sound.playing && document.querySelector('#music').textContent === 'Bật nhạc'), 'tắt ngay từ đầu thì không phát');
     ok(!p.errors.length, `giảm chuyển động, console: ${p.errors.join(' | ')}`);
     await p.context().close(); console.log('logic: giảm chuyển động, bàn phím, âm thanh xong');
   };

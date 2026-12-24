@@ -28,6 +28,8 @@ const FOG = { letter: 0.056, tree: 0.0135 };
  * Đạo diễn: máy trạng thái tuyến tính, mỗi phase có đúng một timeline chính.
  * Mọi thao tác của người dùng đều kiểm tra phase, nên click dồn dập không làm lệch cảnh.
  */
+const FIRST_TOUCH = ['pointerup', 'click', 'keydown'] as const;
+
 export class Director {
   phase: Phase = 'idle';
   private tl: gsap.core.Timeline | null = null;
@@ -42,20 +44,21 @@ export class Director {
   private nudgeAt = 0;
   private envZ = 0;
   private lastEnv = new Vector2();
-  private media = matchMedia('(prefers-reduced-motion: reduce)');
-  private calmChoice: boolean | null = null;
+  /** Mặc định đủ chuyển động trên mọi máy; người xem giảm bằng nút trên trang. */
+  calm = false;
+  /** Nhạc bật sẵn, nhưng trình duyệt chỉ cho phát từ thao tác đầu tiên của người xem. */
+  private musicOn = true;
 
   constructor(private stage: Stage, private rig: Rig, private world: World, private ui: Ui, private sound: Sound) {
     world.letter.compose(this.paperRoom, this.readingArea().height, stage.pixelRatio);
     stage.onUpdate(this.update);
     stage.onResize(this.onResize);
     ui.music.addEventListener('click', () => {
-      const on = sound.toggleMusic();
-      ui.music.setAttribute('aria-pressed', String(on));
-      ui.music.textContent = on ? 'Tắt nhạc' : 'Bật nhạc';
+      this.musicOn = !this.musicOn;
+      this.applyMusic();
     });
-    ui.motion.addEventListener('click', () => { this.calmChoice = !this.calm; this.applyCalm(); });
-    this.media.addEventListener('change', () => this.applyCalm());
+    for (const type of FIRST_TOUCH) addEventListener(type, this.onFirstTouch, true);
+    ui.motion.addEventListener('click', () => { this.calm = !this.calm; this.applyCalm(); });
     ui.restart.addEventListener('click', () => this.rewind());
     ui.again.addEventListener('click', () => this.rewind());
     ui.onTagHidden = () => this.frameTree(1.2);
@@ -68,7 +71,24 @@ export class Director {
     this.applyCalm();
   }
 
-  get calm() { return this.calmChoice ?? this.media.matches; }
+  private applyMusic() {
+    this.stopWaiting();
+    this.musicOn = this.sound.setMusic(this.musicOn);
+    this.ui.music.setAttribute('aria-pressed', String(this.musicOn));
+    this.ui.music.textContent = this.musicOn ? 'Tắt nhạc' : 'Bật nhạc';
+  }
+
+  private onFirstTouch = (e: Event) => {
+    // Bấm thẳng vào nút nhạc nghĩa là muốn tắt: để nút tự xử lý.
+    if (e.target instanceof Node && this.ui.music.contains(e.target)) return;
+    // Có thao tác (như phím Escape) trình duyệt không tính là cho phép phát tiếng.
+    if (navigator.userActivation && !navigator.userActivation.isActive) return;
+    this.applyMusic();
+  };
+
+  private stopWaiting() {
+    for (const type of FIRST_TOUCH) removeEventListener(type, this.onFirstTouch, true);
+  }
 
   private applyCalm() {
     this.rig.calm = this.calm;
@@ -768,6 +788,7 @@ export class Director {
   };
 
   dispose() {
+    this.stopWaiting();
     this.tl?.kill();
     this.side.forEach((a) => a.kill());
     this.side.clear();

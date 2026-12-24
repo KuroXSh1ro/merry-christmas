@@ -98,10 +98,12 @@ export class Sound {
     }
   };
 
-  toggleMusic(): boolean {
+  /** Trả về trạng thái thật sau khi đổi: false nếu trình duyệt không có Web Audio. */
+  setMusic(on: boolean): boolean {
+    if (on === this.playing) return on;
     const ctx = this.ensure();
     if (!ctx) return false;
-    this.playing = !this.playing;
+    this.playing = on;
     const now = ctx.currentTime;
     this.music.gain.cancelScheduledValues(now);
     this.music.gain.setTargetAtTime(this.playing ? 1 : 0, now, this.playing ? 0.5 : 0.25);
