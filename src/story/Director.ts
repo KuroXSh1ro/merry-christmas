@@ -50,7 +50,7 @@ export class Director {
   private musicOn = true;
 
   constructor(private stage: Stage, private rig: Rig, private world: World, private ui: Ui, private sound: Sound) {
-    world.letter.compose(this.paperRoom, this.readingArea().height, stage.pixelRatio);
+    world.letter.compose(this.paperRoom, this.readingArea().height, stage.fullRatio);
     stage.onUpdate(this.update);
     stage.onResize(this.onResize);
     ui.music.addEventListener('click', () => {
@@ -108,6 +108,7 @@ export class Director {
     this.tl?.kill();
     this.phase = phase;
     document.getElementById('app')!.dataset.phase = phase;
+    this.stage.crisp = phase === 'opening' || phase === 'reading';
     this.tl = gsap.timeline();
     return this.tl;
   }
@@ -271,7 +272,7 @@ export class Director {
     ui.setPrimary(null);
     ui.clearSpots();
 
-    letter.compose(this.paperRoom, this.readingArea().height, stage.pixelRatio);
+    letter.compose(this.paperRoom, this.readingArea().height, stage.fullRatio);
     letter.reset();
     const quarter = letter.paperH / 4;
     const slot = HOME.y + 0.08 + ENV_H / 2 - quarter / 2 - 0.16;
@@ -749,7 +750,7 @@ export class Director {
         world.lightLetter(this.envZ, HOME.y, HOME.z);
         break;
       case 'reading': {
-        world.letter.compose(this.paperRoom, this.readingArea().height, stage.pixelRatio);
+        world.letter.compose(this.paperRoom, this.readingArea().height, stage.fullRatio);
         const pose = this.readingPose();
         world.letter.position.z = rig.look.z = pose.z;
         this.scroll.target = clamp(this.scroll.target, 0, this.scroll.max);

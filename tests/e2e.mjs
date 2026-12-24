@@ -149,6 +149,25 @@ async function logic() {
     ok(!p.errors.length, `đổi cỡ, console: ${p.errors.join(' | ')}`);
     await p.context().close(); console.log('logic: đổi kích thước, tải lại xong');
   };
+  const sharp = async () => {
+    const p = await open({ viewport: { width: 1280, height: 720 } });
+    await phase(p, 'sealed');
+    const r = await p.evaluate(() => {
+      const s = __letter.stage; s.stop();
+      const run = (sec, ms) => { const seen = []; for (let t = 0; t < sec * 1000;) { const d = ms(s.scale); s.adapt(d); t += d; seen.push(s.scale); } return seen; };
+      const capped = run(60, () => 33.4);                 // trình duyệt ghìm 30 khung/giây
+      const weak = run(20, (k) => 8 + 32 * k * k);        // máy yếu thật: hạ độ nét thì nhanh hơn
+      const low = s.scale;
+      s.crisp = true; const reading = s.canvas.width / innerWidth; s.crisp = false;
+      run(20, () => 5); const back = s.scale; s.start();
+      return { cappedEnd: capped.at(-1), cappedShare: capped.filter((x) => x < 1).length / capped.length, weakMin: Math.min(...weak), low, reading, back };
+    });
+    ok(r.cappedEnd === 1 && r.cappedShare < 0.1, `trình duyệt giới hạn 30 fps vẫn nét ${JSON.stringify(r)}`);
+    ok(r.weakMin >= 0.7 && r.low < 1, `máy yếu hạ có giới hạn ${JSON.stringify(r)}`);
+    ok(r.reading === 1, 'lúc đọc thư luôn đủ nét'); ok(r.back === 1, 'mượt lại thì nét lại');
+    ok(!p.errors.length, `độ nét, console: ${p.errors.join(' | ')}`);
+    await p.context().close(); console.log('logic: tự chỉnh độ nét xong');
+  };
   const calm = async () => {
     const p = await open({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce', hasTouch: true, isMobile: true });
     // Mặc định: đủ chuyển động kể cả khi hệ thống xin giảm; nút nhạc bật sẵn, chưa phát tiếng nào.
@@ -193,7 +212,7 @@ async function logic() {
     ok(!p.errors.length, `fallback console: ${p.errors.join(' | ')}`);
     await p.context().close(); console.log('logic: không WebGL xong');
   };
-  await Promise.all(Object.entries({ spam, resize, calm, fallback }).map(([k, fn]) => guard(k, fn)));
+  await Promise.all(Object.entries({ spam, resize, calm, sharp, fallback }).map(([k, fn]) => guard(k, fn)));
 }
 
 const deadline = (name) => new Promise((_, no) => setTimeout(() => no(new Error(`${name} quá 55 giây`)), 55000).unref());

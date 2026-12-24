@@ -74,6 +74,10 @@ const FINAL_SHADER = {
   `,
 };
 
+/** Mỗi nấc hạ độ phân giải, và mức thấp nhất còn đủ nét. */
+const STEP = 0.85;
+const MIN_SCALE = 0.7;
+
 export class Stage {
   readonly scene = new Scene();
   readonly camera = new PerspectiveCamera(32, 1, 0.1, 260);
@@ -89,8 +93,13 @@ export class Stage {
   private updaters = new Set<(dt: number, t: number) => void>();
   private resizers = new Set<() => void>();
   private scale = 1;
-  private slow = 0;
-  private fast = 0;
+  private applied = 1;
+  private keepSharp = false;
+  private samples: number[] = [];
+  private sampled = 0;
+  private before = 0;
+  private hold = 0;
+  private smooth = 0;
   private running = false;
   private tick = (_t: number, deltaMs: number) => this.frame(deltaMs);
 
@@ -149,7 +158,7 @@ export class Stage {
 
   private onVisibility = () => {
     if (document.hidden) this.stop();
-    else this.start();
+    else { this.restartMeter(); this.start(); }
   };
 
   resize = () => {
@@ -166,7 +175,8 @@ export class Stage {
     // Giới hạn tổng số pixel phải tô: máy cảm ứng ~2.2 triệu, máy bàn ~4 triệu.
     const budget = this.lite ? 2.2e6 : 4e6;
     const fit = Math.sqrt(budget / (this.width * this.height));
-    const dpr = Math.min(devicePixelRatio || 1, 2, Math.max(1, fit)) * this.scale;
+    this.applied = this.keepSharp ? 1 : this.scale;
+    const dpr = Math.min(devicePixelRatio || 1, 2, Math.max(1, fit)) * this.applied;
     this.renderer.setPixelRatio(dpr);
     this.renderer.setSize(this.width, this.height, false);
     this.composer.setPixelRatio(dpr);
@@ -177,14 +187,56 @@ export class Stage {
 
   get pixelRatio() { return this.renderer.getPixelRatio(); }
 
-  /** Tự hạ độ phân giải khi máy không theo kịp, tối đa ba nấc. */
+  /** Độ nét đầy đủ của màn hình này, không tính phần tự hạ. Dùng để vẽ chữ. */
+  get fullRatio() { return this.pixelRatio / this.applied; }
+
+  /** Lúc đọc thư luôn vẽ đủ nét: chữ phải rõ, và cảnh khi đó đứng yên. */
+  set crisp(on: boolean) {
+    if (on === this.keepSharp) return;
+    this.keepSharp = on;
+    this.restartMeter();
+    if (this.scale < 1) this.applySize();
+  }
+
+  private restartMeter() { this.samples.length = 0; this.sampled = 0; }
+
+  private setScale(scale: number) {
+    this.scale = scale;
+    this.applySize();
+    this.restartMeter();
+  }
+
+  /**
+   * Tự chỉnh độ phân giải theo nhịp khung hình, đo từng giây một.
+   * Hạ mà không mượt hơn nghĩa là trình duyệt đang tự giới hạn (tiết kiệm pin, tab nền): trả lại độ nét.
+   * Máy mượt trở lại thì tăng dần lên.
+   */
   private adapt(deltaMs: number) {
-    if (deltaMs > 250) return;
-    if (deltaMs > 26) { this.slow++; this.fast = 0; } else if (++this.fast > 20) this.slow = 0;
-    if (this.slow > 45 && this.scale > 0.55) {
-      this.scale *= 0.82;
-      this.slow = 0;
-      this.applySize();
+    if (this.keepSharp || deltaMs > 250) return;
+    this.samples.push(deltaMs);
+    this.sampled += deltaMs;
+    if (this.sampled < 1000) return;
+    const median = this.samples.sort((a, b) => a - b)[this.samples.length >> 1]!;
+    this.restartMeter();
+    if (this.hold > 0) this.hold--;
+
+    if (this.before > 0) {
+      const helped = median < this.before * 0.9;
+      this.before = 0;
+      if (!helped) {
+        this.hold = 20;
+        this.setScale(Math.min(1, this.scale / STEP));
+        return;
+      }
+    }
+    if (median > 26) {
+      this.smooth = 0;
+      if (this.hold > 0 || this.scale * STEP < MIN_SCALE) return;
+      this.before = median;
+      this.setScale(this.scale * STEP);
+    } else if (this.scale < 1 && median < 14 && ++this.smooth >= 4) {
+      this.smooth = 0;
+      this.setScale(Math.min(1, this.scale / STEP));
     }
   }
 

@@ -20,6 +20,7 @@ Kiểm thử (cần Google Chrome và `npm run dev -- --port 5188` đang chạy)
 npm run test:e2e             # hoặc: node tests/e2e.mjs desktop|tablet|mobile|logic
 node tests/perf.mjs 1920x1080    # nhịp khung hình, khoảng 50 giây
 node tests/prod.mjs 390x844@m    # đi hết câu chuyện trên bản build (chạy npm run build trước)
+node tests/browsers.mjs edge firefox webkit iphone    # cần: npx playwright-core install firefox webkit
 node tests/shoot.mjs tests/shots 390x844@m f0,f5
 ```
 

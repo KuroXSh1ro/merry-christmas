@@ -84,6 +84,7 @@ src/
 - **Responsive:** kích thước giấy và số dòng tính theo pixel CSS của thiết bị, không thu nhỏ. Màn thấp thì
   cuộn được tờ giấy. Bố cục cảnh cây riêng cho dọc và ngang.
 - **Hiệu năng:** instancing, ánh đèn trên lá được bake vào attribute, một shadow map chỉ cập nhật khi cần,
-  giới hạn DPR, tự hạ độ phân giải khi khung hình chậm, dừng khi tab ẩn.
+  giới hạn DPR, dừng khi tab ẩn. Khung hình chậm thì tự hạ độ phân giải (không dưới 70%), mượt lại thì tăng lên;
+  lúc đọc thư luôn vẽ đủ nét.
 - **Giảm chuyển động:** mặc định đủ chuyển động, giảm bằng nút trên trang; thay chuyến bay camera bằng chuyển sáng ngắn.
 - **Fallback:** không có WebGL thì hiển thị bản thư và lời chúc bằng HTML.

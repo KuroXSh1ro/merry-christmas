@@ -17,9 +17,8 @@ function hasWebGL2(): boolean {
 
 /** Canvas chỉ vẽ đúng chữ khi font đã sẵn sàng, gồm cả phần dấu tiếng Việt. */
 async function loadFonts() {
-  const sample = 'Giáng sinh ấm ạ đ ư 24';
-  const faces = ["20px 'Charm'", "20px 'Old Standard TT'", "italic 20px 'Old Standard TT'"];
-  const all = Promise.all(faces.map((f) => document.fonts.load(f, sample)));
+  // Mỗi font chia thành nhiều tệp theo bảng chữ. Safari bỏ sót tệp nếu chỉ tải theo câu mẫu, nên tải đích danh.
+  const all = Promise.allSettled([...document.fonts].map((face) => face.load()));
   await Promise.race([all, new Promise((r) => setTimeout(r, 6000))]);
 }
 
